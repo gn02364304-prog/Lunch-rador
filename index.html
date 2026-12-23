@@ -137,48 +137,58 @@
             <button type="button" id="openNowFalseBtn" onclick="setOpenNow(false)" class="min-h-[34px] rounded-lg text-[11px] font-bold transition">不限營業中</button>
           </div>
         </div>
+
+        <div class="space-y-1.5 pt-1 border-t border-slate-100">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-700 shrink-0">預算價位</span>
+            <div class="grid grid-cols-4 gap-1 flex-1 max-w-[290px]">
+              <button type="button" id="priceBtnAll" onclick="setPriceFilter('all')" class="min-h-[36px] rounded-lg text-[11px] font-bold border transition">不限</button>
+              <button type="button" id="priceBtn1" onclick="setPriceFilter('1')" class="min-h-[36px] rounded-lg text-[11px] font-bold border transition">平價 $</button>
+              <button type="button" id="priceBtn2" onclick="setPriceFilter('2')" class="min-h-[36px] rounded-lg text-[11px] font-bold border transition">適中 $$</button>
+              <button type="button" id="priceBtn3" onclick="setPriceFilter('3')" class="min-h-[36px] rounded-lg text-[11px] font-bold border transition">聚餐 $$$</button>
+            </div>
+          </div>
+          <label class="flex items-center justify-end gap-1.5 text-[11px] text-slate-500 cursor-pointer select-none">
+            <input id="keepUnknownPriceCheck" type="checkbox" onchange="toggleKeepUnknownPrice(this.checked)" class="rounded accent-orange-600" />
+            <span>前端過濾時保留「未標價」店家（避免誤殺好店）</span>
+          </label>
+        </div>
       </div>
     </section>
 
-    <!-- 3. 自訂關鍵字 + 快捷分類 + 三大行動按鈕 -->
+    <!-- 3. 料理種類快選、自訂關鍵字與主要操作按鈕 -->
     <section class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-xs space-y-3">
-      <!-- 自訂關鍵字 -->
-      <div>
-        <label for="keywordInput" class="block text-xs font-bold text-slate-700 mb-1.5">想吃什麼？（自訂關鍵字或點下方分類）</label>
-        <div class="relative">
-          <input id="keywordInput" type="text"
-            placeholder="輸入想吃的關鍵字，例如：可頌、牛肉麵、泰式..."
-            oninput="handleKeywordInput(this.value)"
-            onkeydown="if(event.key==='Enter') executeSearch()"
-            class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:bg-white transition" />
-          <button id="clearKeywordBtn" type="button" onclick="clearKeyword()"
-            class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold items-center justify-center hover:bg-slate-300 transition">
-            ✕
-          </button>
-        </div>
+      <!-- 自訂關鍵字輸入框 -->
+      <div class="relative">
+        <input id="keywordInput" type="text"
+          placeholder="想吃什麼？例如：可頌、牛肉麵、泰式、咖哩"
+          oninput="handleKeywordInput(this.value)"
+          onkeydown="if(event.key==='Enter') executeSearch(false)"
+          class="w-full pl-3.5 pr-9 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:bg-white transition" />
+        <button id="clearKeywordBtn" type="button" onclick="clearKeyword()" aria-label="清除關鍵字"
+          class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 text-[10px] font-bold items-center justify-center transition">
+          ✕
+        </button>
       </div>
 
-      <!-- 快捷分類膠囊 -->
-      <div id="categoryChipsContainer" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      <!-- 10 種料理快選膠囊 -->
+      <div id="categoryChipsContainer" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
 
-      <!-- 三大精簡行動按鈕 -->
-      <div class="space-y-2 pt-1">
-        <button id="drawOneBtn" type="button" onclick="handleFreeDraw()"
-          class="w-full min-h-[48px] px-4 rounded-xl bg-orange-600 hover:bg-orange-700 active:scale-[0.98] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+      <!-- 主要操作按鈕列 -->
+      <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
+        <button type="button" onclick="handleFreeDraw()"
+          class="col-span-2 min-h-[46px] px-4 rounded-xl bg-orange-600 hover:bg-orange-700 active:scale-[0.98] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
           <span>🎲 換一間（免費）</span>
-          <span id="poolRemainingBadge" class="text-[11px] font-semibold bg-white/20 px-2 py-0.5 rounded-full hidden"></span>
+          <span id="poolRemainingBadge" class="hidden px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">剩 0/0</span>
         </button>
-
-        <div class="grid grid-cols-2 gap-2">
-          <button id="researchBtn" type="button" onclick="executeSearch()"
-            class="min-h-[44px] px-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
-            <span>🔄 重新搜尋（耗 1 次額度）</span>
-          </button>
-          <button id="drawThreeBtn" type="button" onclick="openThreeCandidates()"
-            class="min-h-[44px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-800 border border-slate-200 font-bold text-xs transition flex items-center justify-center gap-1.5">
-            <span>🎯 一次抽 3 間</span>
-          </button>
-        </div>
+        <button type="button" onclick="openThreeCandidates()"
+          class="min-h-[42px] px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold active:scale-95 transition">
+          🎯 一次抽 3 間
+        </button>
+        <button id="researchBtn" type="button" onclick="executeSearch(false)"
+          class="min-h-[42px] px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold active:scale-95 transition">
+          🔄 重新搜尋（耗 1 次額度）
+        </button>
       </div>
     </section>
 
@@ -205,8 +215,11 @@
     <section id="blindViewSection" class="hidden">
       <div id="resultCard" class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-md shadow-slate-200/50 animate-pop">
         <div class="flex items-center justify-between gap-2 mb-2">
-          <span id="resCategory" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-50 text-orange-700">餐廳</span>
-          <span id="resOpenBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border">● 營業中</span>
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="resCategory" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-50 text-orange-700 truncate">餐廳</span>
+            <span id="resPriceBadge" class="shrink-0 px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">未標價</span>
+          </div>
+          <span id="resOpenBadge" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border">● 營業中</span>
         </div>
 
         <h2 id="resName" class="text-xl font-bold text-slate-900 leading-snug mb-3">店家名稱</h2>
@@ -267,6 +280,8 @@
           class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none">
           <option value="rating">評分高到低</option>
           <option value="distance">距離近到遠</option>
+          <option value="priceAsc">價位低到高</option>
+          <option value="priceDesc">價位高到低</option>
         </select>
       </div>
       <div id="overviewListContainer" class="space-y-2"></div>
@@ -452,6 +467,8 @@
       RADIUS: 'lunch_radar_pro_radius',
       MIN_RATING: 'lunch_radar_pro_min_rating',
       OPEN_NOW: 'lunch_radar_pro_open_now',
+      PRICE_FILTER: 'lunch_radar_pro_price_filter',
+      KEEP_UNKNOWN_PRICE: 'lunch_radar_pro_keep_unknown_price',
       GEOCODE: 'lunch_radar_pro_geocode_engine',
       DAILY_COUNT: 'lunch_radar_pro_daily_count',
       DAILY_DATE: 'lunch_radar_pro_daily_date',
@@ -466,13 +483,25 @@
     const DEFAULT_COORDS = { lat: 25.0797, lng: 121.5754 };
 
     const QUICK_CATEGORIES = [
-      { id: 'meal', label: '正餐', query: '正餐 餐廳 美食 午餐' },
-      { id: 'rice', label: '飯/便當', query: '飯 便當 快餐 丼飯' },
-      { id: 'noodle', label: '麵食', query: '麵食 牛肉麵 拉麵 義大利麵' },
-      { id: 'brunch', label: '早午餐', query: '早午餐' },
-      { id: 'drink', label: '咖啡/手搖', query: '咖啡 手搖飲 飲料' },
-      { id: 'dessert', label: '甜點/烘焙', query: '甜點 烘焙 可頌 麵包' }
+      { id: 'all', label: '全部正餐', query: '正餐 餐廳 美食 午餐' },
+      { id: 'bento', label: '便當/簡餐', query: '便當 簡餐 快餐 排骨飯 丼飯' },
+      { id: 'noodle', label: '麵食/拉麵', query: '麵食 牛肉麵 拉麵 烏龍麵 乾麵' },
+      { id: 'japanese', label: '日式', query: '日式料理 定食 豬排 壽司 丼飯' },
+      { id: 'korean', label: '韓式', query: '韓式料理 石鍋拌飯 韓式炸雞 豆腐鍋' },
+      { id: 'thai', label: '泰式', query: '泰式料理 打拋豬 綠咖哩 椒麻雞' },
+      { id: 'vietnamese', label: '越式/東南亞', query: '越式料理 河粉 越南法國麵包 東南亞料理' },
+      { id: 'italian', label: '義式/西餐', query: '義式料理 義大利麵 燉飯 牛排 西餐' },
+      { id: 'brunch', label: '早午餐', query: '早午餐 蛋餅 吐司 漢堡' },
+      { id: 'drink', label: '咖啡/手搖', query: '咖啡 手搖飲 飲料 紅茶 拿鐵' }
     ];
+
+    const PRICE_LEVEL_MAP = {
+      PRICE_LEVEL_FREE: { rank: 0, label: '免費' },
+      PRICE_LEVEL_INEXPENSIVE: { rank: 1, label: '$' },
+      PRICE_LEVEL_MODERATE: { rank: 2, label: '$$' },
+      PRICE_LEVEL_EXPENSIVE: { rank: 3, label: '$$$' },
+      PRICE_LEVEL_VERY_EXPENSIVE: { rank: 4, label: '$$$$' }
+    };
 
     const NON_RESTAURANT_TYPES = new Set([
       'hotel', 'lodging', 'motel', 'resort_hotel', 'hostel', 'inn',
@@ -500,11 +529,13 @@
       radius: 500,        // 500 | 1000 | 2000 | 3000
       minRating: 4.0,     // 0 | 3.5 | 4.0 | 4.5
       openNow: true,
-      keyword: '正餐',
-      activeChipId: 'meal',
+      priceFilter: 'all', // 'all' | '1' | '2' | '3'
+      keepUnknownPrice: true,
+      keyword: '全部正餐',
+      activeChipId: 'all',
 
       viewTab: 'blind',   // 'blind' | 'list' | 'favorites'
-      listSort: 'rating', // 'rating' | 'distance'
+      listSort: 'rating', // 'rating' | 'distance' | 'priceAsc' | 'priceDesc'
       manageSubTab: 'blacklist',
 
       // 當次搜尋結果池（記憶體快取，免費抽籤）
@@ -553,6 +584,12 @@
 
       const on = localStorage.getItem(KEYS.OPEN_NOW);
       if (on !== null) state.openNow = on === 'true';
+
+      const pf = localStorage.getItem(KEYS.PRICE_FILTER);
+      if (pf && ['all', '1', '2', '3'].includes(pf)) state.priceFilter = pf;
+
+      const kup = localStorage.getItem(KEYS.KEEP_UNKNOWN_PRICE);
+      if (kup !== null) state.keepUnknownPrice = kup === 'true';
 
       state.geocodeProvider = localStorage.getItem(KEYS.GEOCODE) || 'osm';
       state.bookmarks = safeParse(localStorage.getItem(KEYS.BOOKMARKS), []);
@@ -752,6 +789,17 @@
       renderControlsUI();
     }
 
+    function setPriceFilter(val) {
+      state.priceFilter = val;
+      localStorage.setItem(KEYS.PRICE_FILTER, val);
+      renderControlsUI();
+    }
+
+    function toggleKeepUnknownPrice(checked) {
+      state.keepUnknownPrice = checked;
+      localStorage.setItem(KEYS.KEEP_UNKNOWN_PRICE, String(checked));
+    }
+
     function renderControlsUI() {
       const activeCls = 'bg-orange-50 text-orange-700 border-orange-400';
       const idleCls = 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
@@ -780,6 +828,12 @@
         `min-h-[34px] rounded-lg text-[11px] font-bold transition ${state.openNow ? tabOn : tabOff}`;
       document.getElementById('openNowFalseBtn').className =
         `min-h-[34px] rounded-lg text-[11px] font-bold transition ${!state.openNow ? tabOn : tabOff}`;
+
+      [['all', 'All'], ['1', '1'], ['2', '2'], ['3', '3']].forEach(([val, id]) => {
+        document.getElementById(`priceBtn${id}`).className =
+          `min-h-[36px] rounded-lg text-[11px] font-bold border transition ${state.priceFilter === val ? activeCls : idleCls}`;
+      });
+      document.getElementById('keepUnknownPriceCheck').checked = state.keepUnknownPrice;
     }
 
     function renderCategoryChips() {
@@ -862,6 +916,7 @@
 
         let exNonRest = 0;
         let exOverDist = 0;
+        let exPrice = 0;
         let exList = 0;
         const passed = [];
 
@@ -874,6 +929,10 @@
           }
           if (p.distanceMeters > state.radius) {
             exOverDist++;
+            continue;
+          }
+          if (!matchesPriceFilter(p, state.priceFilter, state.keepUnknownPrice)) {
+            exPrice++;
             continue;
           }
           if (blacklistedIds.has(p.id) || skippedIds.has(p.id)) {
@@ -890,6 +949,7 @@
           raw: rawList.length,
           exNonRest,
           exOverDist,
+          exPrice,
           exList,
           kept: passed.length
         };
@@ -908,6 +968,15 @@
         btn.disabled = false;
         btn.classList.remove('opacity-70');
       }
+    }
+
+    function matchesPriceFilter(place, filter, keepUnknown) {
+      if (filter === 'all') return true;
+      if (place.priceRank === null) return keepUnknown;
+      if (filter === '1') return place.priceRank <= 1;
+      if (filter === '2') return place.priceRank === 2;
+      if (filter === '3') return place.priceRank >= 3;
+      return true;
     }
 
     async function callGoogleSearchText(textQuery) {
@@ -930,6 +999,14 @@
 
       if (state.minRating > 0) body.minRating = state.minRating;
       if (state.openNow) body.openNow = true;
+
+      if (state.priceFilter === '1') {
+        body.priceLevels = ['PRICE_LEVEL_INEXPENSIVE'];
+      } else if (state.priceFilter === '2') {
+        body.priceLevels = ['PRICE_LEVEL_MODERATE'];
+      } else if (state.priceFilter === '3') {
+        body.priceLevels = ['PRICE_LEVEL_EXPENSIVE', 'PRICE_LEVEL_VERY_EXPENSIVE'];
+      }
 
       const res = await fetch('https://places.googleapis.com/v1/places:searchText', {
         method: 'POST',
@@ -977,6 +1054,8 @@
         openStatus = raw.currentOpeningHours.openNow ? 'OPEN' : 'CLOSED';
       }
 
+      const priceInfo = raw.priceLevel ? PRICE_LEVEL_MAP[raw.priceLevel] : null;
+
       return {
         id: raw.id || `${name}_${lat}_${lng}`,
         name,
@@ -989,6 +1068,9 @@
         primaryType: raw.primaryType || '',
         types: Array.isArray(raw.types) ? raw.types : [],
         categoryLabel: formatCategoryLabel(raw.primaryType),
+        priceLevel: raw.priceLevel || '',
+        priceRank: priceInfo ? priceInfo.rank : null,
+        priceLabel: priceInfo ? priceInfo.label : '未標價',
         openStatus,
         googleMapsUri: raw.googleMapsUri || fallbackUrl
       };
@@ -1003,6 +1085,8 @@
         ramen_restaurant: '拉麵',
         sushi_restaurant: '壽司',
         korean_restaurant: '韓式料理',
+        thai_restaurant: '泰式料理',
+        vietnamese_restaurant: '越式料理',
         italian_restaurant: '義式料理',
         brunch_restaurant: '早午餐',
         noodle_shop: '麵食',
@@ -1035,7 +1119,7 @@
       }
       const s = state.filterStats;
       el.classList.remove('hidden');
-      el.textContent = `回傳 ${s.raw} 筆 · 排除非餐飲 ${s.exNonRest} / 超距 ${s.exOverDist} / 黑名單與3天略過 ${s.exList} · 符合 ${s.kept} 筆`;
+      el.textContent = `回傳 ${s.raw} 筆 · 排除非餐飲 ${s.exNonRest} / 超距 ${s.exOverDist} / 價位不符 ${s.exPrice} / 黑名單與3天略過 ${s.exList} · 符合 ${s.kept} 筆`;
     }
 
     // =========================================================================
@@ -1101,7 +1185,7 @@
             <span class="shrink-0 text-xs font-bold text-amber-600">${p.rating !== null ? '★ ' + p.rating.toFixed(1) : '無評分'}</span>
           </div>
           <div class="text-[11px] text-slate-500 mt-1">
-            ${formatDistanceDisplay(p.distanceMeters)} · ${formatTravelTime(p.distanceMeters)} · (${p.userRatingCount} 則)
+            ${escapeHtml(p.priceLabel || '未標價')} · ${formatDistanceDisplay(p.distanceMeters)} · ${formatTravelTime(p.distanceMeters)} · (${p.userRatingCount} 則)
           </div>
           <div class="flex gap-1.5 mt-2">
             <a href="${p.googleMapsUri}" target="_blank" rel="noopener noreferrer"
@@ -1131,7 +1215,7 @@
       if (state.threeCandidates.length === 0) return;
       const lines = state.threeCandidates.map((p, i) => {
         const rating = p.rating !== null ? `★${p.rating.toFixed(1)} (${p.userRatingCount}則)` : '無評分';
-        return `${i + 1}. ${p.name}｜${rating}｜${formatDistanceDisplay(p.distanceMeters)}\n   ${p.googleMapsUri}`;
+        return `${i + 1}. ${p.name}｜${rating}｜${p.priceLabel || '未標價'}｜${formatDistanceDisplay(p.distanceMeters)}\n   ${p.googleMapsUri}`;
       }).join('\n');
       copyText(`🎲 今天吃哪間？精選 ${state.threeCandidates.length} 間候選：\n${lines}`, '已複製 3 間候選名單！');
     }
@@ -1217,7 +1301,7 @@
 
     function buildShareText(p) {
       const rating = p.rating !== null ? `★ ${p.rating.toFixed(1)} (${p.userRatingCount} 則)` : '無評分';
-      return `🍽️ ${p.name}\n${rating}｜${formatDistanceDisplay(p.distanceMeters)}\n📍 ${p.address}\n🔗 ${p.googleMapsUri}`;
+      return `🍽️ ${p.name}\n${rating}｜${p.priceLabel || '未標價'}｜${formatDistanceDisplay(p.distanceMeters)}\n📍 ${p.address}\n🔗 ${p.googleMapsUri}`;
     }
 
     function buildShareTextById(id) {
@@ -1296,6 +1380,7 @@
       card.classList.add('animate-pop');
 
       document.getElementById('resCategory').textContent = p.categoryLabel || '餐飲店家';
+      document.getElementById('resPriceBadge').textContent = p.priceLabel || '未標價';
       document.getElementById('resName').textContent = p.name;
       document.getElementById('resRating').textContent = p.rating !== null ? `★ ${p.rating.toFixed(1)}` : '無評分';
       document.getElementById('resReviewCount').textContent = `(${p.userRatingCount.toLocaleString()} 則)`;
@@ -1327,6 +1412,8 @@
     function renderOverviewList() {
       const sorted = [...state.results].sort((a, b) => {
         if (state.listSort === 'distance') return a.distanceMeters - b.distanceMeters;
+        if (state.listSort === 'priceAsc') return (a.priceRank ?? 99) - (b.priceRank ?? 99);
+        if (state.listSort === 'priceDesc') return (b.priceRank ?? -1) - (a.priceRank ?? -1);
         return (b.rating ?? -1) - (a.rating ?? -1);
       });
 
@@ -1339,8 +1426,9 @@
               <div class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(p.name)}</div>
               <span class="shrink-0 text-xs font-bold text-amber-600">${p.rating !== null ? '★ ' + p.rating.toFixed(1) : '無評分'}</span>
             </div>
-            <div class="text-[11px] text-slate-500 mt-1">
-              ${p.userRatingCount} 則 · ${formatDistanceDisplay(p.distanceMeters)} · ${escapeHtml(p.categoryLabel)}
+            <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap">
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10px]">${escapeHtml(p.priceLabel || '未標價')}</span>
+              <span>${p.userRatingCount} 則 · ${formatDistanceDisplay(p.distanceMeters)} · ${escapeHtml(p.categoryLabel)}</span>
             </div>
             <div class="flex items-center gap-1.5 mt-2.5 pt-2 border-t border-slate-100">
               <a href="${p.googleMapsUri}" target="_blank" rel="noopener noreferrer"
@@ -1559,11 +1647,13 @@
     function exportBackup() {
       const includeKey = document.getElementById('includeKeyInBackup').checked;
       const payload = {
-        version: 3,
+        version: 4,
         settings: {
           radius: state.radius,
           minRating: state.minRating,
           openNow: state.openNow,
+          priceFilter: state.priceFilter,
+          keepUnknownPrice: state.keepUnknownPrice,
           geocodeProvider: state.geocodeProvider
         },
         bookmarks: state.bookmarks,
@@ -1584,8 +1674,11 @@
           if ([500, 1000, 2000, 3000].includes(data.settings.radius)) setRadius(data.settings.radius);
           if (typeof data.settings.minRating === 'number') setMinRating(data.settings.minRating);
           if (typeof data.settings.openNow === 'boolean') setOpenNow(data.settings.openNow);
+          if (['all', '1', '2', '3'].includes(data.settings.priceFilter)) setPriceFilter(data.settings.priceFilter);
+          if (typeof data.settings.keepUnknownPrice === 'boolean') toggleKeepUnknownPrice(data.settings.keepUnknownPrice);
           if (data.settings.geocodeProvider) setGeocodeProvider(data.settings.geocodeProvider);
         }
+        renderControlsUI();
         if (Array.isArray(data.bookmarks)) {
           state.bookmarks = data.bookmarks;
           localStorage.setItem(KEYS.BOOKMARKS, JSON.stringify(state.bookmarks));
@@ -1662,37 +1755,39 @@
     // =========================================================================
     // 13. 體驗模式 28 筆台灣真實感模擬資料（含飯店、全聯、7-ELEVEN、酒吧、超距）
     // =========================================================================
+    // 13. 體驗模式 28 筆台灣真實感模擬資料（含價位、異國料理、飯店、全聯、7-ELEVEN、酒吧、超距）
+    // =========================================================================
     function generateMockPlaces(origin, textQuery, minRating, openNow) {
       const raw = [
-        { id: 'm1', name: '瑞光阿宏排骨飯', type: 'meal_takeaway', types: ['meal_takeaway', 'restaurant'], dLat: 0.0007, dLng: 0.0006, rating: 4.3, reviews: 418, open: true, addr: '台北市內湖區瑞光路 412 號' },
-        { id: 'm2', name: '金記港式燒臘快餐', type: 'chinese_restaurant', types: ['chinese_restaurant', 'restaurant'], dLat: -0.0014, dLng: 0.0011, rating: 4.1, reviews: 526, open: true, addr: '台北市內湖區洲子街 58 號' },
-        { id: 'm3', name: '巷口老張牛肉麵', type: 'noodle_shop', types: ['noodle_shop', 'restaurant'], dLat: -0.0006, dLng: -0.0009, rating: 4.4, reviews: 615, open: true, addr: '台北市內湖區江南街 112 號' },
-        { id: 'm4', name: '極致濃厚豚骨拉麵', type: 'ramen_restaurant', types: ['ramen_restaurant', 'japanese_restaurant'], dLat: -0.0011, dLng: 0.0013, rating: 4.6, reviews: 812, open: true, addr: '台北市內湖區瑞光路 513 巷 22 號' },
-        { id: 'm5', name: '小京都熟成豬排丼', type: 'japanese_restaurant', types: ['japanese_restaurant', 'restaurant'], dLat: 0.0018, dLng: 0.0019, rating: 4.3, reviews: 310, open: true, addr: '台北市內湖區基湖路 35 巷 8 號' },
-        { id: 'm6', name: '阿婆古早味滷肉飯', type: 'taiwanese_restaurant', types: ['taiwanese_restaurant', 'restaurant'], dLat: 0.0011, dLng: -0.0007, rating: 3.9, reviews: 312, open: true, addr: '台北市內湖區江南街 65 號' },
-        { id: 'm7', name: '早安布里歐早午餐', type: 'brunch_restaurant', types: ['brunch_restaurant', 'restaurant'], dLat: -0.0015, dLng: -0.0022, rating: 4.3, reviews: 280, open: false, addr: '台北市內湖區港墘路 82 號' },
-        { id: 'm8', name: '胖死我太太手作可頌', type: 'bakery', types: ['bakery', 'cafe'], dLat: 0.0015, dLng: 0.0005, rating: 4.7, reviews: 420, open: true, addr: '台北市內湖區瑞光路 478 巷 9 號' },
-        { id: 'm9', name: '龜記茗品 內科店', type: 'tea_house', types: ['tea_house'], dLat: 0.0006, dLng: -0.0008, rating: 4.4, reviews: 312, open: true, addr: '台北市內湖區江南街 88 號' },
-        { id: 'm10', name: '得正 OOLONG TEA', type: 'tea_house', types: ['tea_house'], dLat: -0.0011, dLng: 0.0009, rating: 4.6, reviews: 425, open: true, addr: '台北市內湖區瑞光路 478 巷 14 號' },
-        { id: 'm11', name: 'cama café 現烘咖啡', type: 'coffee_shop', types: ['coffee_shop', 'cafe'], dLat: -0.0008, dLng: -0.0010, rating: 4.4, reviews: 385, open: true, addr: '台北市內湖區瑞光路 393 巷 22 號' },
-        { id: 'm12', name: '隅光自家烘焙咖啡館', type: 'cafe', types: ['cafe', 'coffee_shop'], dLat: 0.0019, dLng: 0.0018, rating: 4.7, reviews: 295, open: true, addr: '台北市內湖區洲子街 74 號' },
-        { id: 'm13', name: '首爾阿姨石鍋拌飯', type: 'korean_restaurant', types: ['korean_restaurant', 'restaurant'], dLat: 0.0020, dLng: -0.0014, rating: 4.2, reviews: 265, open: true, addr: '台北市內湖區江南街 96 號' },
-        { id: 'm14', name: '泰好吃打拋豬泰式料理', type: 'restaurant', types: ['restaurant'], dLat: 0.0024, dLng: 0.0012, rating: 4.5, reviews: 390, open: true, addr: '台北市內湖區瑞光路 288 號' },
-        { id: 'm15', name: '福臨門自助餐', type: 'chinese_restaurant', types: ['chinese_restaurant'], dLat: -0.0009, dLng: -0.0012, rating: 3.7, reviews: 188, open: false, addr: '台北市內湖區瑞光路 460 號' },
-        { id: 'm16', name: '日安手工義大利麵', type: 'italian_restaurant', types: ['italian_restaurant', 'restaurant'], dLat: 0.0021, dLng: -0.0008, rating: 4.5, reviews: 235, open: true, addr: '台北市內湖區江南街 71 巷 12 號' },
-        { id: 'm17', name: '山東王記手工水餃', type: 'noodle_shop', types: ['noodle_shop', 'restaurant'], dLat: 0.0010, dLng: -0.0011, rating: 4.1, reviews: 224, open: true, addr: '台北市內湖區內湖路一段 285 巷 33 號' },
-        { id: 'm18', name: '舒肥雞健康餐盒', type: 'meal_takeaway', types: ['meal_takeaway'], dLat: 0.0012, dLng: 0.0015, rating: 4.3, reviews: 198, open: true, addr: '台北市內湖區洲子街 79 號' },
-        { id: 'm19', name: '路易莎咖啡 瑞光門市', type: 'coffee_shop', types: ['coffee_shop', 'cafe'], dLat: 0.0009, dLng: 0.0012, rating: 4.0, reviews: 640, open: true, addr: '台北市內湖區瑞光路 518 號' },
-        { id: 'm20', name: '慢火炭烤牛肉漢堡 (1.3km)', type: 'restaurant', types: ['restaurant'], dLat: 0.0085, dLng: 0.0080, rating: 4.6, reviews: 720, open: true, addr: '台北市內湖區民權東路六段 88 號' },
-        { id: 'm21', name: '堤頂景觀牛排館 (2.3km)', type: 'restaurant', types: ['restaurant'], dLat: -0.015, dLng: 0.015, rating: 4.8, reviews: 980, open: true, addr: '台北市內湖區堤頂大道二段 188 號' },
-        { id: 'm22', name: '大直老店海鮮粥 (2.8km)', type: 'restaurant', types: ['restaurant'], dLat: 0.018, dLng: -0.018, rating: 4.4, reviews: 540, open: true, addr: '台北市中山區北安路 501 號' },
+        { id: 'm1', name: '瑞光阿宏排骨飯', type: 'meal_takeaway', types: ['meal_takeaway', 'restaurant'], price: 'PRICE_LEVEL_INEXPENSIVE', dLat: 0.0007, dLng: 0.0006, rating: 4.3, reviews: 418, open: true, addr: '台北市內湖區瑞光路 412 號' },
+        { id: 'm2', name: '金記港式燒臘快餐', type: 'chinese_restaurant', types: ['chinese_restaurant', 'restaurant'], price: 'PRICE_LEVEL_INEXPENSIVE', dLat: -0.0014, dLng: 0.0011, rating: 4.1, reviews: 526, open: true, addr: '台北市內湖區洲子街 58 號' },
+        { id: 'm3', name: '巷口老張牛肉麵', type: 'noodle_shop', types: ['noodle_shop', 'restaurant'], price: 'PRICE_LEVEL_INEXPENSIVE', dLat: -0.0006, dLng: -0.0009, rating: 4.4, reviews: 615, open: true, addr: '台北市內湖區江南街 112 號' },
+        { id: 'm4', name: '極致濃厚豚骨拉麵', type: 'ramen_restaurant', types: ['ramen_restaurant', 'japanese_restaurant'], price: 'PRICE_LEVEL_MODERATE', dLat: -0.0011, dLng: 0.0013, rating: 4.6, reviews: 812, open: true, addr: '台北市內湖區瑞光路 513 巷 22 號' },
+        { id: 'm5', name: '小京都熟成豬排丼', type: 'japanese_restaurant', types: ['japanese_restaurant', 'restaurant'], price: 'PRICE_LEVEL_MODERATE', dLat: 0.0018, dLng: 0.0019, rating: 4.3, reviews: 310, open: true, addr: '台北市內湖區基湖路 35 巷 8 號' },
+        { id: 'm6', name: '阿婆古早味滷肉飯', type: 'taiwanese_restaurant', types: ['taiwanese_restaurant', 'restaurant'], price: '', dLat: 0.0011, dLng: -0.0007, rating: 3.9, reviews: 312, open: true, addr: '台北市內湖區江南街 65 號' },
+        { id: 'm7', name: '早安布里歐早午餐', type: 'brunch_restaurant', types: ['brunch_restaurant', 'restaurant'], price: 'PRICE_LEVEL_MODERATE', dLat: -0.0015, dLng: -0.0022, rating: 4.3, reviews: 280, open: false, addr: '台北市內湖區港墘路 82 號' },
+        { id: 'm8', name: '胖死我太太手作可頌', type: 'bakery', types: ['bakery', 'cafe'], price: 'PRICE_LEVEL_MODERATE', dLat: 0.0015, dLng: 0.0005, rating: 4.7, reviews: 420, open: true, addr: '台北市內湖區瑞光路 478 巷 9 號' },
+        { id: 'm9', name: '龜記茗品 內科店', type: 'tea_house', types: ['tea_house'], price: 'PRICE_LEVEL_INEXPENSIVE', dLat: 0.0006, dLng: -0.0008, rating: 4.4, reviews: 312, open: true, addr: '台北市內湖區江南街 88 號' },
+        { id: 'm10', name: '得正 OOLONG TEA', type: 'tea_house', types: ['tea_house'], price: 'PRICE_LEVEL_INEXPENSIVE', dLat: -0.0011, dLng: 0.0009, rating: 4.6, reviews: 425, open: true, addr: '台北市內湖區瑞光路 478 巷 14 號' },
+        { id: 'm11', name: 'cama café 現烘咖啡', type: 'coffee_shop', types: ['coffee_shop', 'cafe'], price: 'PRICE_LEVEL_INEXPENSIVE', dLat: -0.0008, dLng: -0.0010, rating: 4.4, reviews: 385, open: true, addr: '台北市內湖區瑞光路 393 巷 22 號' },
+        { id: 'm12', name: '隅光自家烘焙咖啡館', type: 'cafe', types: ['cafe', 'coffee_shop'], price: 'PRICE_LEVEL_MODERATE', dLat: 0.0019, dLng: 0.0018, rating: 4.7, reviews: 295, open: true, addr: '台北市內湖區洲子街 74 號' },
+        { id: 'm13', name: '首爾阿姨石鍋拌飯', type: 'korean_restaurant', types: ['korean_restaurant', 'restaurant'], price: 'PRICE_LEVEL_MODERATE', dLat: 0.0020, dLng: -0.0014, rating: 4.2, reviews: 265, open: true, addr: '台北市內湖區江南街 96 號' },
+        { id: 'm14', name: '泰好吃打拋豬泰式料理', type: 'thai_restaurant', types: ['thai_restaurant', 'restaurant'], price: 'PRICE_LEVEL_MODERATE', dLat: 0.0024, dLng: 0.0012, rating: 4.5, reviews: 390, open: true, addr: '台北市內湖區瑞光路 288 號' },
+        { id: 'm15', name: '河內老街牛肉河粉', type: 'vietnamese_restaurant', types: ['vietnamese_restaurant', 'restaurant'], price: 'PRICE_LEVEL_INEXPENSIVE', dLat: -0.0009, dLng: -0.0012, rating: 4.4, reviews: 288, open: true, addr: '台北市內湖區瑞光路 460 號' },
+        { id: 'm16', name: '日安手工義大利麵', type: 'italian_restaurant', types: ['italian_restaurant', 'restaurant'], price: 'PRICE_LEVEL_MODERATE', dLat: 0.0021, dLng: -0.0008, rating: 4.5, reviews: 235, open: true, addr: '台北市內湖區江南街 71 巷 12 號' },
+        { id: 'm17', name: '山東王記手工水餃', type: 'noodle_shop', types: ['noodle_shop', 'restaurant'], price: '', dLat: 0.0010, dLng: -0.0011, rating: 4.1, reviews: 224, open: true, addr: '台北市內湖區內湖路一段 285 巷 33 號' },
+        { id: 'm18', name: '舒肥雞健康餐盒', type: 'meal_takeaway', types: ['meal_takeaway'], price: 'PRICE_LEVEL_INEXPENSIVE', dLat: 0.0012, dLng: 0.0015, rating: 4.3, reviews: 198, open: true, addr: '台北市內湖區洲子街 79 號' },
+        { id: 'm19', name: '路易莎咖啡 瑞光門市', type: 'coffee_shop', types: ['coffee_shop', 'cafe'], price: 'PRICE_LEVEL_INEXPENSIVE', dLat: 0.0009, dLng: 0.0012, rating: 4.0, reviews: 640, open: true, addr: '台北市內湖區瑞光路 518 號' },
+        { id: 'm20', name: '慢火炭烤牛肉漢堡 (1.3km)', type: 'restaurant', types: ['restaurant'], price: 'PRICE_LEVEL_MODERATE', dLat: 0.0085, dLng: 0.0080, rating: 4.6, reviews: 720, open: true, addr: '台北市內湖區民權東路六段 88 號' },
+        { id: 'm21', name: '堤頂景觀牛排館 (2.3km)', type: 'restaurant', types: ['restaurant'], price: 'PRICE_LEVEL_EXPENSIVE', dLat: -0.015, dLng: 0.015, rating: 4.8, reviews: 980, open: true, addr: '台北市內湖區堤頂大道二段 188 號' },
+        { id: 'm22', name: '大直老店海鮮粥 (2.8km)', type: 'restaurant', types: ['restaurant'], price: 'PRICE_LEVEL_EXPENSIVE', dLat: 0.018, dLng: -0.018, rating: 4.4, reviews: 540, open: true, addr: '台北市中山區北安路 501 號' },
         // 刻意混入干擾資料：飯店、超市、超商、酒吧、超距
-        { id: 'm23', name: '內湖麗緻商旅大飯店', type: 'hotel', types: ['hotel', 'lodging', 'restaurant'], dLat: 0.0011, dLng: 0.0008, rating: 4.4, reviews: 980, open: true, addr: '台北市內湖區瑞光路 300 號' },
-        { id: 'm24', name: '全聯福利中心 瑞光店', type: 'supermarket', types: ['supermarket', 'grocery_store'], dLat: -0.0008, dLng: 0.0015, rating: 4.2, reviews: 540, open: true, addr: '台北市內湖區洲子街 88 號' },
-        { id: 'm25', name: '7-ELEVEN 瑞光門市', type: 'convenience_store', types: ['convenience_store', 'meal_takeaway'], dLat: 0.0005, dLng: 0.0005, rating: 4.1, reviews: 310, open: true, addr: '台北市內湖區瑞光路 400 號' },
-        { id: 'm26', name: '臺虎精釀 啜飲室', type: 'bar', types: ['bar', 'pub'], dLat: 0.0017, dLng: -0.0016, rating: 4.6, reviews: 720, open: true, addr: '台北市內湖區瑞光路 335 號' },
-        { id: 'm27', name: '微醺老派餐酒館', type: 'wine_bar', types: ['bar', 'wine_bar'], dLat: -0.0023, dLng: 0.0017, rating: 4.5, reviews: 340, open: true, addr: '台北市內湖區洲子街 116 號' },
-        { id: 'm28', name: '遠方超距秘境咖啡 (4.5km)', type: 'cafe', types: ['cafe'], dLat: 0.032, dLng: 0.030, rating: 4.9, reviews: 1200, open: true, addr: '台北市信義區松仁路 100 號' }
+        { id: 'm23', name: '內湖麗緻商旅大飯店', type: 'hotel', types: ['hotel', 'lodging', 'restaurant'], price: 'PRICE_LEVEL_VERY_EXPENSIVE', dLat: 0.0011, dLng: 0.0008, rating: 4.4, reviews: 980, open: true, addr: '台北市內湖區瑞光路 300 號' },
+        { id: 'm24', name: '全聯福利中心 瑞光店', type: 'supermarket', types: ['supermarket', 'grocery_store'], price: 'PRICE_LEVEL_INEXPENSIVE', dLat: -0.0008, dLng: 0.0015, rating: 4.2, reviews: 540, open: true, addr: '台北市內湖區洲子街 88 號' },
+        { id: 'm25', name: '7-ELEVEN 瑞光門市', type: 'convenience_store', types: ['convenience_store', 'meal_takeaway'], price: 'PRICE_LEVEL_INEXPENSIVE', dLat: 0.0005, dLng: 0.0005, rating: 4.1, reviews: 310, open: true, addr: '台北市內湖區瑞光路 400 號' },
+        { id: 'm26', name: '臺虎精釀 啜飲室', type: 'bar', types: ['bar', 'pub'], price: 'PRICE_LEVEL_MODERATE', dLat: 0.0017, dLng: -0.0016, rating: 4.6, reviews: 720, open: true, addr: '台北市內湖區瑞光路 335 號' },
+        { id: 'm27', name: '微醺老派餐酒館', type: 'wine_bar', types: ['bar', 'wine_bar'], price: 'PRICE_LEVEL_EXPENSIVE', dLat: -0.0023, dLng: 0.0017, rating: 4.5, reviews: 340, open: true, addr: '台北市內湖區洲子街 116 號' },
+        { id: 'm28', name: '遠方超距秘境咖啡 (4.5km)', type: 'cafe', types: ['cafe'], price: 'PRICE_LEVEL_MODERATE', dLat: 0.032, dLng: 0.030, rating: 4.9, reviews: 1200, open: true, addr: '台北市信義區松仁路 100 號' }
       ];
 
       return raw
@@ -1707,6 +1802,7 @@
           userRatingCount: x.reviews,
           primaryType: x.type,
           types: x.types,
+          priceLevel: x.price || undefined,
           currentOpeningHours: { openNow: x.open },
           googleMapsUri: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.name + ' ' + x.addr)}`
         }));
@@ -1714,4 +1810,3 @@
   </script>
 </body>
 </html>
-```
